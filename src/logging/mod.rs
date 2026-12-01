@@ -14,24 +14,38 @@ impl Write for DualWriter {
         self.0.write_all(buf)?;
         Ok(buf.len())
     }
-    fn flush(&mut self) -> io::Result<()> { self.0.flush() }
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush()
+    }
 }
 
 pub fn init(log_dir: &Path) -> Result<()> {
     std::fs::create_dir_all(log_dir)?;
     let path = log_dir.join("flacron.log");
-    let file = OpenOptions::new().create(true).append(true).mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(&path)
+    let file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .mode(0o600)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(&path)
         .with_context(|| format!("open {}", path.display()))?;
-    anyhow::ensure!(file.metadata()?.is_file(), "daemon log must be a regular file");
-    env_logger::Builder::new().filter_level(log::LevelFilter::Info).parse_default_env()
+    anyhow::ensure!(
+        file.metadata()?.is_file(),
+        "daemon log must be a regular file"
+    );
+    env_logger::Builder::new()
+        .filter_level(log::LevelFilter::Info)
+        .parse_default_env()
         .target(env_logger::Target::Pipe(Box::new(DualWriter(file))))
-        .format_timestamp_millis().try_init()?;
+        .format_timestamp_millis()
+        .try_init()?;
     Ok(())
 }
 
 pub fn job_log_path(log_dir: &Path, job_name: &str, override_path: Option<&Path>) -> PathBuf {
-    override_path.map(Path::to_owned).unwrap_or_else(|| log_dir.join(format!("{job_name}.log")))
+    override_path
+        .map(Path::to_owned)
+        .unwrap_or_else(|| log_dir.join(format!("{job_name}.log")))
 }
 
 pub fn maybe_rotate_job_log(path: &Path, max_size: u64) -> Result<()> {
