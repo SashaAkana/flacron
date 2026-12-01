@@ -70,7 +70,7 @@ jobs:
           systemd-analyze verify packaging/flacron.service
       - name: Upload bootstrap files
         if: always() && steps.lock.outputs.bootstrap == 'true' && matrix.os == 'ubuntu-24.04' && matrix.rust == 'stable'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bootstrap-source
           path: |
