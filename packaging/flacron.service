@@ -1,0 +1,25 @@
+[Unit]
+Description=Flacron task scheduler
+After=network.target
+
+[Service]
+Type=simple
+User=flacron
+Group=flacron
+ExecStart=/usr/local/bin/flacron run /etc/flacron/config.yml
+WorkingDirectory=/var/lib/flacron
+RuntimeDirectory=flacron
+StateDirectory=flacron
+LogsDirectory=flacron
+UMask=0077
+Restart=on-failure
+RestartSec=3s
+KillMode=mixed
+TimeoutStopSec=45s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

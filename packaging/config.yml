@@ -1,0 +1,12 @@
+log_dir: /var/log/flacron
+state_file: /var/lib/flacron/state.jsonl
+pid_file: /run/flacron/flacron.pid
+shutdown_timeout: 30
+max_concurrent_jobs: 8
+jobs:
+  - name: heartbeat
+    command: 'date -u'
+    every: 1m
+    timeout: 10s
+    prevent_overlap: true
+    log_max_size: 1048576

@@ -1,0 +1,79 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: ${{ matrix.os }} / Rust ${{ matrix.rust }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, rust: stable}
+          - {os: ubuntu-24.04, rust: '1.85.0'}
+          - {os: ubuntu-24.04-arm, rust: stable}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+          components: rustfmt, clippy
+      - name: Prepare lockfile (bootstrap only)
+        id: lock
+        shell: bash
+        run: |
+          if [[ ! -f Cargo.lock ]]; then
+            echo '::warning::Cargo.lock missing; generating a temporary lockfile. Commit it before release.'
+            cargo generate-lockfile
+            echo 'bootstrap=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'bootstrap=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.rust }}
+      - name: Format gate
+        if: steps.lock.outputs.bootstrap == 'false' && matrix.rust == 'stable'
+        run: cargo fmt --all -- --check
+      - name: Format preview (bootstrap only)
+        if: steps.lock.outputs.bootstrap == 'true'
+        run: cargo fmt --all
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Unit tests
+        run: cargo test --locked --all-targets
+      - name: Build release
+        run: cargo build --locked --release
+      - name: Validate examples
+        run: |
+          target/release/flacron validate config.yml
+          target/release/flacron validate packaging/config.yml
+          target/release/flacron next config.yml
+      - name: Integration tests (unprivileged)
+        run: python3 tests/smoke.py --bin target/release/flacron
+      - name: Credential regression (root, hosted runner only)
+        if: matrix.os == 'ubuntu-24.04' && matrix.rust == 'stable'
+        run: sudo python3 tests/smoke.py --bin target/release/flacron Smoke.test_run_as_drops_uid_gid_and_supplementary_groups
+      - name: Validate systemd unit
+        if: matrix.rust == 'stable'
+        run: |
+          sudo install -m 0755 target/release/flacron /usr/local/bin/flacron
+          systemd-analyze verify packaging/flacron.service
+      - name: Upload bootstrap files
+        if: always() && steps.lock.outputs.bootstrap == 'true' && matrix.os == 'ubuntu-24.04' && matrix.rust == 'stable'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-source
+          path: |
+            Cargo.lock
+            src/
+          if-no-files-found: error

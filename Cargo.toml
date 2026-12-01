@@ -1,0 +1,29 @@
+[package]
+name = "flacron"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Flamy Studio"]
+description = "A lightweight YAML-driven task scheduler for Linux"
+license = "Apache-2.0"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+cron = "0.12"
+env_logger = "0.11"
+libc = "0.2"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "signal", "sync", "time"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

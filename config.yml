@@ -1,0 +1,38 @@
+# Local demonstration; run from the project directory as a regular user.
+log_dir: ./logs
+state_file: ./state/state.jsonl
+pid_file: ./run/flacron.pid
+state_max_size: 10485760
+shutdown_timeout: 10
+max_concurrent_jobs: 8
+jobs:
+  - name: heartbeat
+    description: A small heartbeat from your scheduler
+    command: 'printf "meow: %s\\n" "$(date -u)"'
+    every: 5s
+    prevent_overlap: true
+    timeout: 2s
+    log_max_size: 1048576
+  - name: report
+    command: 'echo "heartbeat is healthy"'
+    every: 15s
+    depends_on: [heartbeat]
+    max_retries: 2
+    retry_delay: 2s
+  - name: daily_example
+    command: 'echo "daily report"'
+    every: 24h
+    at: '02:00'
+    enabled: false
+  - name: cron_example
+    command: 'echo "Sunday maintenance"'
+    cron: '0 2 * * 0'
+    enabled: false
+  - name: overnight_example
+    command: 'echo "night shift"'
+    enabled: false
+    schedules:
+      - every: 5m
+        between: ['22:00', '02:00']
+      - every: 15m
+        between: ['02:00', '06:00']
