@@ -1,6 +1,10 @@
 # Changelog / История изменений
 
-## 0.1.0 — unreleased candidate / кандидат релиза
+## 0.1.1
+
+- Corrected copyright, authorship and release packaging. Apache-2.0 only. / Исправлено авторство, лицензирование и состав релизных архивов.
+
+## 0.1.0
 
 ### Changed / Изменено
 
@@ -12,4 +16,4 @@
 - Diagnostic CLI, safe demo and systemd unit; bilingual documentation, tests, CI, audit and native Linux release workflows. / Диагностический CLI, безопасный пример, systemd, двуязычные документы, тесты, CI, аудит и релизы.
 - Apache-2.0 with original MIT notice retained. / Apache-2.0 с сохранением исходного уведомления MIT.
 
-Validation status: source candidate; Rust compilation, formatting, Clippy and runtime tests pending. / Статус: кандидат исходников; компиляция, форматирование, Clippy и runtime-тесты ещё не выполнены.
+Validation: CI and release pipeline passed on Linux x86_64 and ARM64.

@@ -51,11 +51,11 @@ For a checked-out release containing `Cargo.lock`, use `cargo build --release --
 - [Tests & releases](docs/en/testing.md) — Rust, Python, Actions and release preparation.
 - [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-Flacron is a personal Flamy Studio project, not a drop-in replacement for cron or systemd timers. Linux only; scheduling is UTC, dependencies are readiness gates, and missed runs are not replayed. See the architecture notes before deployment.
+Flacron is an independent open-source project, not a drop-in replacement for cron or systemd timers. Linux only; scheduling is UTC, dependencies are readiness gates, and missed runs are not replayed. See the architecture notes before deployment.
 
 ## License
 
-[Apache License 2.0](LICENSE). Original MIT notice retained in [LICENSE-MIT-original](LICENSE-MIT-original).
+[Apache License 2.0](LICENSE).
 
 ---
 

@@ -1,9 +1,9 @@
 [package]
 name = "flacron"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.85"
-authors = ["Flamy Studio"]
+authors = ["SashaAkana"]
 description = "A lightweight YAML-driven task scheduler for Linux"
 license = "Apache-2.0"
 

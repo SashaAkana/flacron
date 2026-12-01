@@ -44,7 +44,7 @@ jobs:
           name="flacron-${GITHUB_REF_NAME}-linux-${ARCH}"
           mkdir -p "dist/$name"
           install -m 0755 target/release/flacron "dist/$name/flacron"
-          cp LICENSE LICENSE-MIT-original NOTICE README.md README.ru.md "dist/$name/"
+          cp LICENSE NOTICE README.md README.ru.md "dist/$name/"
           cp -r packaging docs "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
