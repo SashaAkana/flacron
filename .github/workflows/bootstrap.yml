@@ -14,7 +14,7 @@ jobs:
           components: rustfmt
       - run: test -f Cargo.lock || cargo generate-lockfile
       - run: cargo fmt --all
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bootstrap-source
           path: |
